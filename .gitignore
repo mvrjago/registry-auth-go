@@ -1,0 +1,24 @@
+# Environment
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+bin/
+dist/
+
+# Logs
+*.log
+
+# Coverage
+coverage.out
+
+# Temporary
+*.tmp

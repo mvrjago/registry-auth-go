@@ -1,0 +1,45 @@
+# Git
+.git
+.gitignore
+
+# GitHub
+.github/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+LICENSE
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Go
+coverage.out
+*.test
+
+# Build output
+bin/
+dist/
+build/
+
+# Temporary
+tmp/
+temp/
+
+# Docker
+docker-compose.yml
+docker-compose.yaml
+compose.yml
+compose.yaml
