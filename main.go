@@ -113,14 +113,16 @@ func main() {
 	mux.HandleFunc("POST /auth/logout", s.logout)
 
 	handler := securityHeaders(limitBody(mux, 16<<10))
+	listenAddr := env("LISTEN_ADDR", ":8080")
+
 	srv := &http.Server{
-		Addr:              ":8080",
+		Addr:              listenAddr,
 		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      15 * time.Second,
-		IdleTimeout:       60 * time.Second,
-		MaxHeaderBytes:    16 << 10,
+		ReadHeaderTimeout: durationEnv("HTTP_READ_HEADER_TIMEOUT", 5*time.Second),
+		ReadTimeout:       durationEnv("HTTP_READ_TIMEOUT", 10*time.Second),
+		WriteTimeout:      durationEnv("HTTP_WRITE_TIMEOUT", 15*time.Second),
+		IdleTimeout:       durationEnv("HTTP_IDLE_TIMEOUT", 60*time.Second),
+		MaxHeaderBytes:    intEnv("HTTP_MAX_HEADER_BYTES", 16<<10),
 	}
 
 	go s.cleanup()

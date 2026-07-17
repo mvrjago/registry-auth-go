@@ -1,12 +1,34 @@
-FROM golang:1.24-alpine AS build
-WORKDIR /src
-COPY go.mod go.sum* ./
-RUN go mod download
-COPY main.go ./
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags='-s -w' -o /out/registry-auth ./main.go
+# syntax=docker/dockerfile:1
 
-FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /out/registry-auth /registry-auth
-USER nonroot:nonroot
+FROM golang:1.25-alpine AS builder
+
+WORKDIR /app
+
+RUN apk add --no-cache ca-certificates tzdata
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build \
+    -trimpath \
+    -ldflags="-s -w" \
+    -o /out/registry-auth .
+
+FROM alpine:3.22
+
+RUN apk add --no-cache ca-certificates tzdata \
+    && addgroup -S appgroup \
+    && adduser -S -G appgroup appuser
+
+WORKDIR /app
+
+COPY --from=builder /out/registry-auth /app/registry-auth
+
+USER appuser
+
 EXPOSE 8080
-ENTRYPOINT ["/registry-auth"]
+
+ENTRYPOINT ["/app/registry-auth"]
